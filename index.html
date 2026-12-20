@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>잡트랙 · 취업 준비 일정</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="12" fill="#3182f6"/><path d="m9 18 6 6 12-13" stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.8"/></svg>잡트랙</div>
+    <div class="date"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M8 3v5m8-5v5M3 11h18"/></svg><time id="today"></time></div>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>취업 준비 일정</h1>
+      <button class="primary" id="add"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>지원 등록</button>
+    </div>
+    <section class="summary card" aria-label="지원 현황">
+      <div><span class="tile blue"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12q9 4 18 0m-9 1v3"/></svg></span><span>진행 중</span><strong id="active">0건</strong></div>
+      <div><span class="tile orange"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>오늘 일정</span><strong id="due">0건</strong></div>
+      <div><span class="tile green"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><span>전형 종료</span><strong id="done">0건</strong></div>
+    </section>
+    <p id="warning" role="alert"></p>
+    <div id="lists"></div>
+    <footer><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>이 기기의 현재 브라우저에만 저장돼요. 사이트 데이터를 지우면 기록도 삭제돼요.</footer>
+  </main>
+  <template id="empty">
+    <div class="empty">
+      <svg width="166" height="132" viewBox="0 0 180 142" aria-hidden="true">
+        <defs>
+          <linearGradient id="folder" x2=".3" y2="1"><stop stop-color="#92c9ff"/><stop offset="1" stop-color="#3182f6"/></linearGradient>
+          <linearGradient id="check" x2="1" y2=".9"><stop stop-color="#598ffc"/><stop offset="1" stop-color="#1557dc"/></linearGradient>
+          <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3dfff"/></linearGradient>
+        </defs>
+        <ellipse cx="91" cy="123" rx="59" ry="7" fill="#edf4ff"/>
+        <path fill="#a1cdff" d="M25 26q2 11 12 12-10 2-12 12-2-10-12-12 10-1 12-12M146 14q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9"/>
+        <circle cx="159" cy="52" r="4" fill="#fdd37a"/>
+        <g transform="rotate(-6 90 74)">
+          <path fill="#276de8" d="M32 46q0-10 10-10h23q5 0 11 9h52q10 0 10 10v53H32Z"/>
+          <g transform="rotate(15 88 66)"><rect x="56" y="19" width="70" height="84" rx="9" fill="#dfebff"/><rect x="53" y="17" width="70" height="84" rx="9" fill="url(#paper)" stroke="#d7e7ff"/>
+          <path stroke="#94baf7" stroke-width="6" stroke-linecap="round" d="M68 33h29M68 46h40"/></g>
+          <path fill="url(#folder)" d="M26 66q-1-10 9-10h98q10 0 11 10l2 42q0 10-11 10H48q-12 0-14-11Z"/>
+          <path d="M34 57h99" stroke="#c9e5ff" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <circle cx="135" cy="101" r="24" fill="url(#check)"/><path d="m124 101 7 7 14-15" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>등록된 지원 내역이 없어요</h3>
+      <p>지원한 기업과 다음 전형 일정을 기록해 보세요.</p>
+      <button class="soft" id="first">첫 지원 등록하기</button>
+    </div>
+  </template>
+  <dialog id="editor" aria-labelledby="formTitle">
+    <form id="entry" novalidate>
+      <h2 id="formTitle">지원 등록</h2>
+      <label>기업명<input id="company" required placeholder="기업명을 입력해 주세요" autocomplete="off" autofocus><small id="companyError"></small></label>
+      <div class="pair">
+        <label>현재 전형<select id="stage" required><option value="">전형 선택</option><option>서류 접수</option><option>필기시험</option><option>1차 면접</option><option>2차 면접</option><option>기타</option></select><small id="stageError"></small></label>
+        <label>진행 상태<select id="result"><option>진행 중</option><option>최종 합격</option><option>불합격</option></select></label>
+      </div>
+      <div class="schedule"><span>다음 일정</span><label class="check"><input type="checkbox" id="unknown">일정 미정</label></div>
+      <div class="pair dates"><input id="day" type="date" aria-label="날짜" min="0001-01-01" max="9999-12-31"><input id="hour" type="time" aria-label="시간"></div>
+      <small id="whenError"></small>
+      <label>준비 메모 <span>선택</span><input id="memo" placeholder="예: 신분증과 수험표 챙기기"></label>
+      <small role="alert" id="saveError"></small>
+      <div class="buttons"><button type="button" class="cancel">취소</button><button class="primary" id="save">등록</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="deleteTitle">
+    <h2 id="deleteTitle">지원 내역을 삭제할까요?</h2><p id="target"></p><p>삭제한 내역은 되돌릴 수 없어요.</p>
+    <small id="deleteError" role="alert"></small>
+    <div class="buttons"><button class="cancel" autofocus>취소</button><button id="remove">삭제 확인</button></div>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>
